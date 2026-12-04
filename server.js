@@ -14,8 +14,9 @@ const JWT_SECRET = process.env.JWT_SECRET || 'mehran_autos_secret_key_2026';
 
 // ============ MIDDLEWARE ============
 app.use(express.json({ limit: '50mb' }));
-app.use(express.static('public'));
-
+// app.use(express.static('public'));
+const path = require('path'); // Make sure this is at the top of your file
+app.use(express.static(path.join(__dirname, 'public')));
 // ============ MONGODB SCHEMAS ============
 const ServiceSchema = new mongoose.Schema({
     id: String, type: String, otherType: String, date: String, km: Number,
@@ -472,9 +473,9 @@ app.get('/api/backup', authenticateToken, requireRole('admin'), async (req, res)
 });
 
 // ============ FALLBACK & START ============
-app.get('*', (req, res) => {
-    res.sendFile(require('path').join(__dirname, 'public', 'index.html'));
-});
+// app.get('*', (req, res) => {
+//     res.sendFile(require('path').join(__dirname, 'public', 'index.html'));
+// });
 
 mongoose.connect(process.env.MONGODB_URI)
     .then(async () => {
