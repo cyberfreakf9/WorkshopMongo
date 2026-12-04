@@ -1,4 +1,8 @@
 require('dotenv').config();
+// ✅ DEBUG: Print whether env vars are loaded
+console.log('🔍 DEBUG - MONGODB_URI exists:', !!process.env.MONGODB_URI);
+console.log('🔍 DEBUG - JWT_SECRET exists:', !!process.env.JWT_SECRET);
+console.log('🔍 DEBUG - MONGODB_URI length:', process.env.MONGODB_URI ? process.env.MONGODB_URI.length : 0);
 const express = require('express');
 const jwt = require('jsonwebtoken');
 const bcrypt = require('bcryptjs');
