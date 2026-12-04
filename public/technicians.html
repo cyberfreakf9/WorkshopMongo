@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Technicians | Mehran Autos</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+    <link rel="icon" type="image/png" href="assets/favicon.png">
+</head>
+<body>
+
+    <!-- ✅ NEW HEADER WITH MEHRAN AUTOS LOGO -->
+    <header class="bg-white shadow-sm sticky top-0 z-50">
+        <div class="max-w-7xl mx-auto px-6 py-4 flex justify-between items-center">
+            <a href="index.html" class="flex items-center space-x-2">
+                <img src="assets/logo.png" alt="Mehran Autos" class="h-10 w-auto rounded-lg object-contain">
+                <span class="text-2xl font-extrabold text-slate-900">Mehran <span class="text-blue-600">Autos</span></span>
+            </a>
+            <div class="flex items-center space-x-4">
+                <div id="workshop-status" class="hidden md:block px-4 py-2 rounded-full text-sm font-semibold bg-green-100 text-green-700">✅ Workshop is OPEN</div>
+                <a href="login.html" class="bg-blue-600 text-white px-5 py-2 rounded-full font-semibold text-sm hover:bg-blue-700 transition">Login</a>
+            </div>
+        </div>
+    </header>
+
+    <main class="max-w-7xl mx-auto px-6 py-10 fade-in">
+
+        <div class="flex items-center space-x-4 mb-6">
+            <a href="index.html" class="p-2 rounded-full bg-white border border-slate-200 hover:bg-slate-50 transition">
+                <svg class="w-6 h-6 text-slate-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"></path></svg>
+            </a>
+            <h2 id="dept-title" class="text-3xl font-extrabold text-slate-900">Department</h2>
+        </div>
+
+        <div class="bg-white p-2 rounded-2xl shadow-sm border border-slate-100 flex items-center mb-8 max-w-2xl">
+            <svg class="w-6 h-6 text-slate-400 ml-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path></svg>
+            <input type="text" id="tech-search" onkeyup="filterTechnicians()" placeholder="Search technicians..." class="w-full px-4 py-3 text-slate-800 placeholder-slate-400 focus:outline-none text-lg">
+        </div>
+
+        <!-- ✅ DATA LOADED FROM DATABASE HERE -->
+        <div id="tech-list" class="grid md:grid-cols-2 gap-6">
+            <div class="col-span-2 text-center py-10 text-slate-500">⏳ Loading from database...</div>
+        </div>
+
+    </main>
+
+    <script>
+        // Map URL department names to Database Specialty names
+        const deptMapping = {
+            'mechanic': 'Engine & Mechanical',
+            'electrician': 'Auto Electrician',
+            'radiator': 'AC & Radiator',
+            'diagnostics': 'Diagnostics & Tuning',
+            'body': 'Body & Paint',
+            'tires': 'Tires & Alignment',
+            'detailing': 'Detailing',
+            'inspection': 'Inspection'
+        };
+
+        const deptTitles = {
+            'mechanic': 'General Mechanic',
+            'electrician': 'Auto Electrician',
+            'radiator': 'Radiator & AC',
+            'diagnostics': 'Diagnostics & Tuning',
+            'body': 'Body & Paint',
+            'tires': 'Tires & Alignment',
+            'detailing': 'Detailing',
+            'inspection': 'Vehicle Inspection'
+        };
+
+        let allTechnicians = [];
+
+        async function loadTechnicians() {
+            const params = new URLSearchParams(window.location.search);
+            const deptKey = params.get('dept') || 'mechanic';
+            
+            document.getElementById('dept-title').textContent = deptTitles[deptKey] || 'Technicians';
+            const targetSpecialty = deptMapping[deptKey];
+
+            console.log('🔍 Looking for specialty:', targetSpecialty);
+
+            try {
+                // ✅ FETCH LIVE DATA FROM BACKEND
+                const response = await fetch('/api/technicians/public');
+                allTechnicians = await response.json();
+                
+                console.log('📥 All Technicians from DB:', allTechnicians);
+
+                // Filter by specialty
+                const filteredTechs = allTechnicians.filter(t => t.specialty === targetSpecialty);
+                console.log('✅ Filtered Technicians:', filteredTechs);
+
+                renderTechnicians(filteredTechs);
+            } catch (error) {
+                console.error('❌ Error loading technicians:', error);
+                document.getElementById('tech-list').innerHTML = `
+                    <div class="col-span-2 bg-red-50 border border-red-200 rounded-2xl p-6 text-center text-red-700">
+                        <p>❌ Error loading technician data. Check Console (F12) for details.</p>
+                    </div>
+                `;
+            }
+        }
+
+        function renderTechnicians(techs) {
+            const list = document.getElementById('tech-list');
+            
+            if (techs.length === 0) {
+                list.innerHTML = `
+                    <div class="col-span-2 bg-white border-2 border-dashed border-slate-200 rounded-2xl p-12 text-center">
+                        <h3 class="text-lg font-bold text-slate-900 mb-2">No technicians available</h3>
+                        <p class="text-slate-500">There are no technicians assigned to this department yet.</p>
+                    </div>
+                `;
+                return;
+            }
+
+            list.innerHTML = techs.map(t => {
+                const initials = t.name.split(' ').map(n => n[0]).join('').substring(0, 2).toUpperCase();
+                const colors = ['bg-blue-600', 'bg-orange-500', 'bg-green-500', 'bg-purple-500', 'bg-pink-500'];
+                const colorClass = colors[t.name.length % colors.length];
+
+                return `
+                    <div class="tech-card bg-white p-6 rounded-2xl border border-slate-100 shadow-sm flex flex-col md:flex-row items-center md:items-start space-y-4 md:space-y-0 md:space-x-6">
+                        <div class="w-20 h-20 ${colorClass} rounded-full flex items-center justify-center text-white font-bold text-2xl flex-shrink-0">${initials}</div>
+                        <div class="flex-1 text-center md:text-left w-full">
+                            <h3 class="text-xl font-bold text-slate-900">${t.name}</h3>
+                            <p class="text-blue-600 font-semibold text-sm mb-1">${t.role}</p>
+                            <p class="text-slate-500 text-sm mb-4">${t.specialty} Specialist</p>
+                            <div class="flex flex-col sm:flex-row space-y-2 sm:space-y-0 sm:space-x-3">
+                                <a href="tel:${t.phone}" class="contact-btn flex-1 bg-blue-600 text-white px-4 py-2.5 rounded-xl font-semibold text-center hover:bg-blue-700 transition">📞 Call Now</a>
+                                <a href="https://wa.me/${t.phone.replace(/[^0-9]/g, '')}" target="_blank" class="contact-btn flex-1 bg-green-500 text-white px-4 py-2.5 rounded-xl font-semibold text-center hover:bg-green-600 transition">💬 WhatsApp</a>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function filterTechnicians() {
+            const query = document.getElementById('tech-search').value.toLowerCase();
+            const cards = document.querySelectorAll('.tech-card');
+            cards.forEach(card => {
+                card.style.display = card.innerText.toLowerCase().includes(query) ? 'flex' : 'none';
+            });
+        }
+
+        // Load data when page opens
+        loadTechnicians();
+    </script>
+     <!-- added script start  -->
+      <script>
+    // This script runs automatically when the page loads
+    document.addEventListener('DOMContentLoaded', function() {
+        const now = new Date();
+        const day = now.getDay(); // 0=Sunday, 1=Monday ... 5=Friday, 6=Saturday
+        const hour = now.getHours(); // 0 to 23
+
+        // Logic: Open if NOT Friday AND time is between 10 AM and 9 PM (21:00)
+        const isFriday = (day === 5);
+        const isOpenHours = (hour >= 10 && hour < 21); 
+        const isOpen = !isFriday && isOpenHours;
+
+        const statusEl = document.getElementById('workshop-status');
+        
+        if (statusEl) {
+            if (isOpen) {
+                // ✅ OPEN STATE
+                statusEl.innerHTML = '✅ Workshop is OPEN';
+                statusEl.className = 'hidden md:block px-4 py-2 rounded-full text-sm font-semibold bg-green-100 text-green-700';
+            } else {
+                // ❌ CLOSED STATE
+                statusEl.innerHTML = '🔒 Workshop is CLOSED';
+                statusEl.className = 'hidden md:block px-4 py-2 rounded-full text-sm font-semibold bg-red-100 text-red-700';
+            }
+        }
+    });
+</script>
+</body>
+</html>
