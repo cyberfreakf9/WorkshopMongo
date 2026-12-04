@@ -476,17 +476,22 @@ mongoose.connect(process.env.MONGODB_URI)
     .then(async () => {
         console.log('✅ Connected to MongoDB Atlas');
         await seedDatabase();
-        app.listen(PORT, () => {
-            console.log('');
-            console.log('╔════════════════════════════════════════════════════╗');
-            console.log('║   🚗 AutoCare Pro - Mehran Autos Server (MongoDB)  ║');
-            console.log('║   ✅ Server: http://localhost:' + PORT + '                  ║');
-            console.log('║   🔑 Logins: admin/admin, user/user, tech1/tech1  ║');
-            console.log('╚════════════════════════════════════════════════════╝');
-            console.log('');
-        });
+        // ✅ Only listen locally — Vercel handles the server itself
+        if (!process.env.VERCEL) {
+            app.listen(PORT, () => {
+                console.log('');
+                console.log('╔════════════════════════════════════════════════════╗');
+                console.log('║   🚗 Mehran Autos Server (MongoDB) - LOCAL         ║');
+                console.log('║   ✅ http://localhost:' + PORT + '                        ║');
+                console.log('║   🔑 admin/admin, user/user, tech1/tech1          ║');
+                console.log('╚════════════════════════════════════════════════════╝');
+                console.log('');
+            });
+        }
     })
     .catch(err => {
         console.error('❌ MongoDB Connection Error:', err.message);
-        process.exit(1);
     });
+
+// ✅ Export the app so Vercel's serverless function can use it
+module.exports = app;
