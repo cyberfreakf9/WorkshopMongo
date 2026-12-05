@@ -223,7 +223,11 @@ function renderServices() {
         const dateFormatted = new Date(svc.date).toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' });
         return `
             <div class="history-card border-l-4 ${colorClass} p-5 rounded-r-xl relative">
-                <button onclick="deleteService('${svc.id}')" class="delete-btn absolute top-3 right-3 w-8 h-8 bg-red-500 text-white rounded-full flex items-center justify-center hover:bg-red-600 transition shadow-sm" title="Delete record">
+              <!-- ✅ ADD THIS EDIT BUTTON RIGHT ABOVE THE DELETE BUTTON -->
+<button onclick="showEditServiceModal('${car.id}', '${svc.id}')" class="absolute top-3 right-12 w-8 h-8 bg-blue-500 text-white rounded-full flex items-center justify-center hover:bg-blue-600 transition shadow-sm" title="Edit record">
+    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"></path></svg>
+</button>
+            <button onclick="deleteService('${svc.id}')" class="delete-btn absolute top-3 right-3 w-8 h-8 bg-red-500 text-white rounded-full flex items-center justify-center hover:bg-red-600 transition shadow-sm" title="Delete record">
                     <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6M1 7h22M9 7V4a1 1 0 011-1h4a1 1 0 011 1v3"></path></svg>
                 </button>
                 <div class="flex flex-col md:flex-row md:items-center md:justify-between mb-3 pr-10">
