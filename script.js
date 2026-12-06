@@ -8,6 +8,7 @@
 let currentUser = null;
 let activeCarId = null;
 
+
 // ============ DEMO DATA (used by customer login) ============
 const demoCars = [
     {
@@ -127,35 +128,34 @@ function renderCarSwitcher() {
 }
 
 function renderGarage() {
-    const grid = document.getElementById('garage-grid'); // Make sure this ID matches your HTML
+    const grid = document.getElementById('garage-grid');
     if (!grid) return;
 
-    // Check if user data is loaded
-    if (!currentUser || !currentUser.cars) return;
+    // If no cars exist
+    if (currentUser.cars.length === 0) {
+        grid.innerHTML = '<p class="text-center col-span-3 text-slate-500">No cars added yet.</p>';
+        return;
+    }
 
     grid.innerHTML = currentUser.cars.map(car => {
-        // Determine if this car is currently selected (for the blue border)
+        // ✅ CHECK IF SELECTED: Apply blue border if activeCarId matches
         const isSelected = activeCarId === car.id;
-        const borderClass = isSelected ? 'border-blue-600 ring-2 ring-blue-100' : 'border-slate-100';
+        const borderClass = isSelected 
+            ? 'border-blue-600 ring-2 ring-blue-100 bg-blue-50' 
+            : 'border-slate-200 bg-white';
 
         return `
-        <div class="bg-white p-5 rounded-2xl border-2 ${borderClass} relative transition hover:shadow-md">
-            
-            <!-- ✅ CLICKING THE CARD SELECTS THE CAR -->
-            <div onclick="selectCar('${car.id}')" class="cursor-pointer pr-10">
+            <div onclick="selectCar('${car.id}')" class="cursor-pointer p-5 rounded-2xl border-2 ${borderClass} transition hover:shadow-md relative">
+                <!-- Edit Button (Keep your existing edit button code here) -->
+                <button onclick="event.stopPropagation(); openEditCarModal('${car.id}')" class="absolute top-3 right-3 bg-blue-600 text-white p-2 rounded-lg hover:bg-blue-700">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"></path></svg>
+                </button>
+
                 <h3 class="font-bold text-lg text-slate-900">${car.make} ${car.model}</h3>
-                <p class="text-blue-600 font-mono font-bold mt-1">${car.plate}</p>
+                <p class="text-blue-600 font-mono font-bold text-sm mt-1">${car.plate}</p>
                 <p class="text-sm text-slate-500 mt-2">${car.year} • ${car.color} • ${car.km} km</p>
                 <p class="text-xs text-slate-400 mt-2">${car.services.length} service records</p>
             </div>
-
-            <!-- ✅ THE FIX: INLINE ONCLICK FOR EDIT BUTTON -->
-            <button onclick="openEditCarModal('${car.id}')" class="absolute top-3 right-3 bg-blue-600 text-white p-2 rounded-lg hover:bg-blue-700 transition shadow-sm" title="Edit Car">
-                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"></path>
-                </svg>
-            </button>
-        </div>
         `;
     }).join('');
 }
@@ -473,4 +473,9 @@ function openEditCarModal(carId) {
     } else {
         alert('Edit Modal not found in HTML!');
     }
+}
+//   6 december updated code
+function selectCar(carId) {
+    activeCarId = carId; // Remember which car was clicked
+    renderAll(); // Refresh the screen to show blue border and history
 }
