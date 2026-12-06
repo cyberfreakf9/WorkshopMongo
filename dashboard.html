@@ -159,7 +159,9 @@
     </div>
 
     <!-- ADD SERVICE MODAL -->
-   <!-- ✅ NEW ADD SERVICE MODAL WITH CAR DROPDOWN -->
+  
+
+ <!-- ✅ NEW ADD SERVICE MODAL WITH CAR DROPDOWN -->
 <div id="addServiceModal" class="fixed inset-0 z-50 hidden flex items-center justify-center bg-black/50 backdrop-blur-sm">
     <div class="bg-white rounded-2xl shadow-2xl p-6 w-full max-w-2xl mx-4 max-h-[90vh] overflow-y-auto">
         <div class="flex justify-between items-center mb-4">
@@ -167,7 +169,8 @@
             <button onclick="document.getElementById('addServiceModal').classList.add('hidden')" class="text-slate-400 hover:text-slate-700 text-2xl">&times;</button>
         </div>
         <form id="addServiceForm" onsubmit="handleAddServiceSubmit(event)" class="space-y-3">
-            <!-- ✅ CAR SELECTION DROPDOWN -->
+            
+            <!-- ✅ CAR SELECTION DROPDOWN (NEW) -->
             <div>
                 <label class="block text-sm font-semibold text-slate-700 mb-1">Select Car *</label>
                 <select id="add-svc-car" required class="w-full p-2 border border-slate-300 rounded-lg bg-white">
@@ -175,9 +178,10 @@
                 </select>
             </div>
 
+            <!-- Service Type -->
             <div>
                 <label class="block text-sm font-semibold text-slate-700 mb-1">Service Type *</label>
-                <select id="add-svc-type" required class="w-full p-2 border border-slate-300 rounded-lg bg-white" onchange="toggleOtherAdd()">
+                <select id="add-svc-type" required class="w-full p-2 border border-slate-300 rounded-lg bg-white">
                     <option value="">-- Select Service --</option>
                     <option>Engine Oil Change</option>
                     <option>Brake Pad Replacement</option>
@@ -188,22 +192,42 @@
                     <option value="Other">Other (Specify Below)</option>
                 </select>
             </div>
-            <div id="add-other-container" class="hidden">
-                <label class="block text-sm font-semibold text-slate-700 mb-1">Specify Service *</label>
-                <input type="text" id="add-svc-other" class="w-full p-2 border border-slate-300 rounded-lg">
-            </div>
 
             <div class="grid md:grid-cols-2 gap-3">
-                <div><label class="block text-sm font-semibold text-slate-700 mb-1">Date *</label><input type="date" id="add-svc-date" required class="w-full p-2 border border-slate-300 rounded-lg"></div>
-                <div><label class="block text-sm font-semibold text-slate-700 mb-1">Cost ($) *</label><input type="number" id="add-svc-cost" required class="w-full p-2 border border-slate-300 rounded-lg"></div>
-                <div><label class="block text-sm font-semibold text-slate-700 mb-1">Mileage (km)</label><input type="number" id="add-svc-km" class="w-full p-2 border border-slate-300 rounded-lg"></div>
-                <div><label class="block text-sm font-semibold text-slate-700 mb-1">Technician</label><input type="text" id="add-svc-tech" class="w-full p-2 border border-slate-300 rounded-lg"></div>
-                <div class="md:col-span-2"><label class="block text-sm font-semibold text-slate-700 mb-1">Parts / Oil Used</label><input type="text" id="add-svc-parts" class="w-full p-2 border border-slate-300 rounded-lg"></div>
-                <div><label class="block text-sm font-semibold text-slate-700 mb-1">Warranty (months)</label><input type="number" id="add-svc-warranty" class="w-full p-2 border border-slate-300 rounded-lg"></div>
-                <div><label class="block text-sm font-semibold text-slate-700 mb-1">Next Service Due (km)</label><input type="number" id="add-svc-next" class="w-full p-2 border border-slate-300 rounded-lg"></div>
-                <div class="md:col-span-2"><label class="block text-sm font-semibold text-slate-700 mb-1">Notes / Description</label><textarea id="add-svc-notes" rows="2" class="w-full p-2 border border-slate-300 rounded-lg"></textarea></div>
+                <div>
+                    <label class="block text-sm font-semibold text-slate-700 mb-1">Service Date *</label>
+                    <input type="date" id="add-svc-date" required class="w-full p-2 border border-slate-300 rounded-lg">
+                </div>
+                <div>
+                    <label class="block text-sm font-semibold text-slate-700 mb-1">Mileage at Service (km) *</label>
+                    <input type="number" id="add-svc-km" required class="w-full p-2 border border-slate-300 rounded-lg" placeholder="e.g., 45000">
+                </div>
+                <div>
+                    <label class="block text-sm font-semibold text-slate-700 mb-1">Total Cost ($) *</label>
+                    <input type="number" id="add-svc-cost" required step="0.01" class="w-full p-2 border border-slate-300 rounded-lg" placeholder="e.g., 150">
+                </div>
+                <div>
+                    <label class="block text-sm font-semibold text-slate-700 mb-1">Technician Name</label>
+                    <input type="text" id="add-svc-tech" class="w-full p-2 border border-slate-300 rounded-lg" placeholder="e.g., Ahmed Khan">
+                </div>
+                <div class="md:col-span-2">
+                    <label class="block text-sm font-semibold text-slate-700 mb-1">Parts / Oil Used</label>
+                    <input type="text" id="add-svc-parts" class="w-full p-2 border border-slate-300 rounded-lg" placeholder="e.g., Mobil 1 5W-30, Bosch Brake Pads">
+                </div>
+                <div>
+                    <label class="block text-sm font-semibold text-slate-700 mb-1">Warranty (months)</label>
+                    <input type="number" id="add-svc-warranty" class="w-full p-2 border border-slate-300 rounded-lg" placeholder="e.g., 6">
+                </div>
+                <div>
+                    <label class="block text-sm font-semibold text-slate-700 mb-1">Next Service Due (km)</label>
+                    <input type="number" id="add-svc-next" class="w-full p-2 border border-slate-300 rounded-lg" placeholder="e.g., 55000">
+                </div>
+                <div class="md:col-span-2">
+                    <label class="block text-sm font-semibold text-slate-700 mb-1">Notes / Description</label>
+                    <textarea id="add-svc-notes" rows="2" class="w-full p-2 border border-slate-300 rounded-lg" placeholder="Any additional details..."></textarea>
+                </div>
             </div>
-            
+
             <div class="flex gap-3 pt-2">
                 <button type="button" onclick="document.getElementById('addServiceModal').classList.add('hidden')" class="flex-1 bg-slate-200 text-slate-700 py-2 rounded-lg font-semibold">Cancel</button>
                 <button type="submit" class="flex-1 bg-blue-600 text-white py-2 rounded-lg font-semibold hover:bg-blue-700">Save Record</button>

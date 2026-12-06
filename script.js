@@ -270,10 +270,70 @@ function switchCar() {
 }
 
 function showAddCarModal() { document.getElementById('addCarModal').style.display = 'block'; }
-function showAddServiceModal() {
-    document.getElementById('addServiceModal').style.display = 'block';
-    const dateInput = document.getElementById('svc-date');
-    if (dateInput) dateInput.value = new Date().toISOString().split('T')[0];
+// ✅ SHOW ADD SERVICE MODAL WITH CAR DROPDOWN
+async function showAddServiceModal() {
+    try {
+        const user = await api.getMyCustomerData();
+        const select = document.getElementById('add-svc-car');
+        
+        // Clear existing options
+        select.innerHTML = '<option value="">-- Select a car --</option>';
+        
+        if (user.cars.length === 0) {
+            alert('Please add a car to your garage first!');
+            return;
+        }
+
+        // Populate dropdown with user's cars
+        user.cars.forEach(car => {
+            const option = document.createElement('option');
+            option.value = car.id;
+            option.textContent = `${car.make} ${car.model} (${car.plate})`;
+            select.appendChild(option);
+        });
+
+        // Set default date to today
+        document.getElementById('add-svc-date').value = new Date().toISOString().split('T')[0];
+        
+        // Show the modal
+        document.getElementById('addServiceModal').classList.remove('hidden');
+    } catch (err) {
+        alert('Error loading cars: ' + err.message);
+    }
+}
+
+// ✅ HANDLE ADD SERVICE FORM SUBMIT
+async function handleAddServiceSubmit(e) {
+    e.preventDefault();
+    
+    const carId = document.getElementById('add-svc-car').value;
+    const type = document.getElementById('add-svc-type').value;
+    
+    if (!carId) {
+        alert('Please select a car!');
+        return;
+    }
+
+    const data = {
+        type: type,
+        date: document.getElementById('add-svc-date').value,
+        km: parseInt(document.getElementById('add-svc-km').value),
+        cost: parseFloat(document.getElementById('add-svc-cost').value),
+        tech: document.getElementById('add-svc-tech').value,
+        parts: document.getElementById('add-svc-parts').value,
+        warranty: parseInt(document.getElementById('add-svc-warranty').value) || 0,
+        next: parseInt(document.getElementById('add-svc-next').value) || 0,
+        notes: document.getElementById('add-svc-notes').value
+    };
+
+    try {
+        await api.addService(api.getCurrentUser().customerId, carId, data);
+        alert('✅ Record added successfully!');
+        document.getElementById('addServiceModal').classList.add('hidden');
+        location.reload(); // Refresh to show new record
+    } catch (err) {
+        alert('❌ Error: ' + err.message);
+    }
 }
 function closeModal(id) { document.getElementById(id).style.display = 'none'; }
 
