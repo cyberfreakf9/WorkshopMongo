@@ -127,51 +127,36 @@ function renderCarSwitcher() {
 }
 
 function renderGarage() {
-    const grid = document.getElementById('garage-grid');
-    const count = document.getElementById('car-count');
+    const grid = document.getElementById('garage-grid'); // Make sure this ID matches your HTML
     if (!grid) return;
-    if (count) count.textContent = `${currentUser.cars.length} vehicle${currentUser.cars.length !== 1 ? 's' : ''}`;
 
-    if (currentUser.cars.length === 0) {
-        grid.innerHTML = `
-            <div class="col-span-full bg-white border-2 border-dashed border-slate-200 rounded-2xl p-12 text-center">
-                <div class="w-16 h-16 bg-slate-100 rounded-full flex items-center justify-center mx-auto mb-4">
-                    <svg class="w-8 h-8 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7h12m0 0l-4-4m4 4l-4 4m0 6H4m0 0l4 4m-4-4l4-4"></path></svg>
-                </div>
-                <h3 class="text-lg font-bold text-slate-900 mb-2">No vehicles yet</h3>
-                <p class="text-slate-500 mb-4">Add your first car to start tracking maintenance</p>
-                <button onclick="showAddCarModal()" class="bg-blue-600 text-white px-5 py-2.5 rounded-full font-semibold hover:bg-blue-700 transition">Add Your First Car</button>
-            </div>`;
-        return;
-    }
+    // Check if user data is loaded
+    if (!currentUser || !currentUser.cars) return;
 
-    const colors = ['bg-blue-600', 'bg-orange-500', 'bg-green-500', 'bg-purple-500', 'bg-pink-500'];
     grid.innerHTML = currentUser.cars.map(car => {
-        const isActive = car.id === activeCarId;
-        const initials = `${car.make[0]}${car.model[0]}`.toUpperCase();
-        const colorClass = colors[Math.abs(hashCode(car.id)) % colors.length];
+        // Determine if this car is currently selected (for the blue border)
+        const isSelected = activeCarId === car.id;
+        const borderClass = isSelected ? 'border-blue-600 ring-2 ring-blue-100' : 'border-slate-100';
+
         return `
-            <div onclick="selectCar('${car.id}')" class="car-card bg-white p-5 rounded-2xl border-2 ${isActive ? 'border-blue-600' : 'border-slate-100'} cursor-pointer relative">
-                <button onclick="event.stopPropagation(); deleteCar('${car.id}')" class="delete-btn absolute top-3 right-3 w-8 h-8 bg-red-50 text-red-500 rounded-full flex items-center justify-center hover:bg-red-100 transition" title="Delete car">
-                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6M1 7h22M9 7V4a1 1 0 011-1h4a1 1 0 011 1v3"></path></svg>
-                </button>
-                <div class="flex items-start space-x-4">
-                    <div class="w-14 h-14 ${colorClass} rounded-xl flex items-center justify-center text-white font-bold text-lg flex-shrink-0">${initials}</div>
-                    <div class="flex-1 min-w-0">
-                        <div class="flex items-center space-x-2 mb-1">
-                            <h3 class="font-bold text-slate-900 truncate">${car.make} ${car.model}</h3>
-                            ${isActive ? '<span class="text-xs bg-blue-600 text-white px-2 py-0.5 rounded-full">Active</span>' : ''}
-                        </div>
-                        <p class="text-xs text-slate-500 mb-2">${car.year} • ${car.color || 'N/A'} • ${car.engine}</p>
-                        <p class="text-sm font-mono font-bold text-blue-600">${car.plate}</p>
-                        ${car.nickname ? `<p class="text-xs text-slate-400 mt-1 italic">"${car.nickname}"</p>` : ''}
-                    </div>
-                </div>
-                <div class="mt-4 pt-4 border-t border-slate-100 flex items-center justify-between text-xs text-slate-500">
-                    <span><strong class="text-slate-700">${car.km.toLocaleString()}</strong> km</span>
-                    <span><strong class="text-slate-700">${car.services.length}</strong> services</span>
-                </div>
-            </div>`;
+        <div class="bg-white p-5 rounded-2xl border-2 ${borderClass} relative transition hover:shadow-md">
+            
+            <!-- ✅ CLICKING THE CARD SELECTS THE CAR -->
+            <div onclick="selectCar('${car.id}')" class="cursor-pointer pr-10">
+                <h3 class="font-bold text-lg text-slate-900">${car.make} ${car.model}</h3>
+                <p class="text-blue-600 font-mono font-bold mt-1">${car.plate}</p>
+                <p class="text-sm text-slate-500 mt-2">${car.year} • ${car.color} • ${car.km} km</p>
+                <p class="text-xs text-slate-400 mt-2">${car.services.length} service records</p>
+            </div>
+
+            <!-- ✅ THE FIX: INLINE ONCLICK FOR EDIT BUTTON -->
+            <button onclick="openEditCarModal('${car.id}')" class="absolute top-3 right-3 bg-blue-600 text-white p-2 rounded-lg hover:bg-blue-700 transition shadow-sm" title="Edit Car">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"></path>
+                </svg>
+            </button>
+        </div>
+        `;
     }).join('');
 }
 
@@ -400,3 +385,32 @@ document.addEventListener('DOMContentLoaded', () => {
     checkWorkshopHours();
     setInterval(checkWorkshopHours, 60000);
 });
+// ✅ ADD THIS FUNCTION if you don't have it
+function openEditCarModal(carId) {
+    // 1. Find the car data
+    const car = currentUser.cars.find(c => c.id === carId);
+    if (!car) {
+        alert('Car not found!');
+        return;
+    }
+
+    // 2. Fill the form fields (Make sure IDs match your HTML modal inputs)
+    document.getElementById('edit-car-id').value = car.id;
+    document.getElementById('edit-car-plate').value = car.plate;
+    document.getElementById('edit-car-make').value = car.make;
+    document.getElementById('edit-car-model').value = car.model;
+    document.getElementById('edit-car-year').value = car.year;
+    document.getElementById('edit-car-color').value = car.color;
+    document.getElementById('edit-car-km').value = car.km;
+
+    // 3. Show the modal
+    // Note: Use .classList.remove('hidden') if your modal uses Tailwind 'hidden' class
+    // Note: Use .style.display = 'block' if your modal uses inline styles
+    const modal = document.getElementById('editCarModal');
+    if (modal) {
+        modal.style.display = 'flex'; // or 'block' depending on your CSS
+        modal.classList.remove('hidden');
+    } else {
+        alert('Edit Modal not found in HTML!');
+    }
+}
