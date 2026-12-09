@@ -342,25 +342,32 @@
             populateCarDropdown();
         }
 
-        function renderGarage() {
-            const grid = document.getElementById('garage-grid');
-            if (currentUser.cars.length === 0) {
-                grid.innerHTML = '<div class="col-span-full bg-white border-2 border-dashed border-slate-200 rounded-2xl p-12 text-center"><h3 class="text-lg font-bold text-slate-900 mb-2">No vehicles yet</h3><button onclick="showAddCarModal()" class="bg-blue-600 text-white px-5 py-2.5 rounded-full font-semibold hover:bg-blue-700 transition">Add Your First Car</button></div>';
-                return;
-            }
-            grid.innerHTML = currentUser.cars.map(car => `
-                <div onclick="selectCar('${car.id}')" class="bg-white p-5 rounded-2xl border-2 ${activeCarId === car.id ? 'border-blue-600 ring-2 ring-blue-100' : 'border-slate-100'} cursor-pointer transition hover:shadow-md relative">
-                    <button onclick="event.stopPropagation(); openEditCarModal('${car.id}')" class="absolute top-3 right-3 bg-blue-600 text-white p-2 rounded-lg hover:bg-blue-700" title="Edit Car">
-                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"></path></svg>
-                    </button>
-                    <h3 class="font-bold text-lg">${car.make || 'Unknown'} ${car.model || ''}</h3>
-                    <p class="text-blue-600 font-mono font-bold">${car.plate}</p>
-                    <p class="text-sm text-gray-500 mt-2">${car.year || 'N/A'} • ${car.color || 'N/A'} • ${car.km || 0} km</p>
-                    <p class="text-xs text-slate-400 mt-1">${car.services.length} service records</p>
-                </div>
-            `).join('');
-        }
+function renderGarage() {
+    const grid = document.getElementById('garage-grid');
+    if (currentUser.cars.length === 0) {
+        grid.innerHTML = '<div class="col-span-full bg-white border-2 border-dashed border-slate-200 rounded-2xl p-12 text-center"><h3 class="text-lg font-bold text-slate-900 mb-2">No vehicles yet</h3><button onclick="showAddCarModal()" class="bg-blue-600 text-white px-5 py-2.5 rounded-full font-semibold hover:bg-blue-700 transition">Add Your First Car</button></div>';
+        return;
+    }
+    grid.innerHTML = currentUser.cars.map(car => `
+        <div onclick="selectCar('${car.id}')" class="bg-white p-5 rounded-2xl border-2 ${activeCarId === car.id ? 'border-blue-600 ring-2 ring-blue-100' : 'border-slate-100'} cursor-pointer transition hover:shadow-md relative">
+            
+            <!-- ✅ TWO BUTTONS SIDE BY SIDE -->
+            <div class="absolute top-3 right-3 flex space-x-2">
+                <button onclick="event.stopPropagation(); openEditCarModal('${car.id}')" class="bg-blue-600 text-white p-2 rounded-lg hover:bg-blue-700" title="Edit Car">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"></path></svg>
+                </button>
+                <button onclick="event.stopPropagation(); deleteCar('${car.id}')" class="bg-red-500 text-white p-2 rounded-lg hover:bg-red-600" title="Delete Car">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6M1 7h22M9 7V4a1 1 0 011-1h4a1 1 0 011 1v3"></path></svg>
+                </button>
+            </div>
 
+            <h3 class="font-bold text-lg">${car.make || 'Unknown'} ${car.model || ''}</h3>
+            <p class="text-blue-600 font-mono font-bold">${car.plate}</p>
+            <p class="text-sm text-gray-500 mt-2">${car.year || 'N/A'} • ${car.color || 'N/A'} • ${car.km || 0} km</p>
+            <p class="text-xs text-slate-400 mt-1">${car.services.length} service records</p>
+        </div>
+    `).join('');
+}
         function renderHistory() {
             const list = document.getElementById('history-list');
             const car = currentUser.cars.find(c => c.id === activeCarId);
@@ -658,7 +665,24 @@
         
         function showLogoutModal() { document.getElementById('logoutModal').style.display = 'block'; }
         function confirmLogout() { api.logout(); window.location.href = 'index.html'; }
-
+        async function deleteCar(carId) {
+    if (!confirm('Are you sure you want to delete this car and all its records?')) return;
+    try {
+        const token = localStorage.getItem('authToken');
+        const res = await fetch(`/api/customers/${currentUser.id}/cars/${carId}`, {
+            method: 'DELETE',
+            headers: { 'Authorization': `Bearer ${token}` }
+        });
+        if (!res.ok) throw new Error('Failed to delete');
+        currentUser = await api.getMyCustomerData();
+        if (activeCarId === carId) activeCarId = currentUser.cars[0]?.id || null;
+        renderGarage();
+        renderHistory();
+        alert('✅ Car deleted!');
+    } catch (err) {
+        alert('❌ ' + err.message);
+    }
+}
         initDashboard();
     </script>
 </body>
